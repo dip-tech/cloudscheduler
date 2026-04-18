@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyland Admin Portal - Upgrade Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --hyland-blue: #001d6c;
+            --hyland-purple: #7e3af2;
+            --hyland-teal: #14b8a6;
+            --hyland-yellow: #fbbf24;
+            --bg-light: #f4f7f9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: var(--hyland-blue);
+            color: white;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background-color: var(--hyland-purple);
+            color: white;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .admin-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-teal {
+            background-color: var(--hyland-teal);
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-teal:hover {
+            background-color: #0f8e80;
+            color: white;
+        }
+
+        /* Table Styling */
+        .table thead {
+            background-color: #f8f9fa;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-prod {
+            background-color: var(--hyland-blue);
+        }
+
+        .badge-ut {
+            background-color: var(--hyland-purple);
+        }
+
+        .action-btn {
+            font-size: 0.85rem;
+            padding: 5px 12px;
+        }
+
+        /* Status colors */
+        .status-pill {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar d-flex flex-column">
+        <div class="sidebar-header">
+            <h4 class="fw-bold mb-0">Cloud Scheduler Admin</h4>
+            <small class="opacity-50">Global Services Portal</small>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="#">View Schedules</a>
+            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#staffModal">Manage Staff</a>
+            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#holidayModal">Holiday Calendar</a>
+            <a class="nav-link" href="#">Reports</a>
+        </nav>
+        <div class="mt-auto">
+            <hr class="opacity-10">
+            <a class="nav-link" href="/">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="section-header">
+            <h2 class="fw-bold">Upcoming Upgrade Schedules</h2>
+            <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#holidayModal">+ Add Holiday</button>
+        </div>
+
+        <div class="admin-card">
+            <div class="table">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Case #</th>
+                            <th>Instance</th>
+                            <th>Env</th>
+                            <th>Date (EST)</th>
+                            <th>Slot</th>
+                            <th>Assigned Staff</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="staffModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--hyland-blue); color: white;">
+                    <h5 class="modal-title">Manage Support Staff</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Add New Staff Member</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Staff Name">
+                            <button class="btn btn-teal" onclick="addStaff()">Add</button>
+                        </div>
+                    </div>
+                    <ul class="list-group">
+                        <!-- <li class="list-group-item d-flex justify-content-between">Michael Scott <button
+                                class="btn btn-sm btn-link text-danger">Remove</button></li>
+                        <li class="list-group-item d-flex justify-content-between">Jim Halpert <button
+                                class="btn btn-sm btn-link text-danger">Remove</button></li> -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="holidayModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--hyland-purple); color: white;">
+                    <h5 class="modal-title">Manage Restricted Dates</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Holiday Date</label>
+                        <input type="date" class="form-control mb-2">
+                        <input type="text" class="form-control" placeholder="Reason (e.g. Labor Day)">
+                    </div>
+                    <button class="btn btn-primary w-100" style="background: var(--hyland-blue);">Block Date for
+                        Customers</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Placeholder for admin logic
+        function cancelCase(caseId) {
+            if (confirm("Are you sure you want to cancel " + caseId + "?")) {
+                alert(caseId + " has been cancelled.");
+            }
+        }
+
+        // document.addEventListener('DOMContentLoaded', function () {
+        //     fetch('http://localhost:3000/api/admin/upgrades')
+        //         .then(res => res.json())
+        //         .then(data => {
+        //             const tableBody = document.getElementById('scheduleBody');
+        //             tableBody.innerHTML = ''; // Clear placeholders
+
+        //             data.forEach(item => {
+        //                 tableBody.innerHTML += `
+        //         <tr>
+        //             <td class="fw-bold">${item.case_number}</td>
+        //             <td>${item.instance_name}</td>
+        //             <td><span class="badge ${item.env_type === 'Prod' ? 'badge-prod' : 'badge-ut'}">${item.env_type}</span></td>
+        //             <td>${item.schedule_date}</td>
+        //             <td>${item.time_slot}</td>
+        //             <td>
+        //                 <select class="form-select form-select-sm" onchange="assignStaff(${item.id}, this.value)">
+        //                     <option ${item.assigned_staff === 'Unassigned' ? 'selected' : ''}>Unassigned</option>
+        //                     <option ${item.assigned_staff === 'Michael Scott' ? 'selected' : ''}>Michael Scott</option>
+        //                     <option ${item.assigned_staff === 'Jim Halpert' ? 'selected' : ''}>Jim Halpert</option>
+        //                 </select>
+        //             </td>
+        //             <td>...dropdown menu buttons...</td>
+        //         </tr>`;
+        //             });
+        //         });
+        // });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            renderAdminDashboard();
+        });
+
+        async function renderAdminDashboard() {
+            const tableBody = document.getElementById('scheduleBody');
+
+            // Show a loading state in the table while fetching
+            tableBody.innerHTML = '<tr><td colspan="7" class="text-center">Loading case data and staff...</td></tr>';
+
+            try {
+                // FETCH BOTH SIMULTANEOUSLY: This ensures staff are available before cases are rendered
+                const [staffRes, casesRes] = await Promise.all([
+                    fetch('http://localhost:3000/api/staff'),
+                    fetch('http://localhost:3000/api/admin/upgrades')
+                ]);
+
+                const staffList = await staffRes.json();
+                const casesData = await casesRes.json();
+
+                // Clear the loading message
+                tableBody.innerHTML = '';
+
+                if (casesData.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No scheduled upgrades found.</td></tr>';
+                    return;
+                }
+
+                casesData.forEach(item => {
+                    // Generate the dynamic Staff Options list
+                    let staffOptions = `<option value="Unassigned" ${item.assigned_staff === 'Unassigned' ? 'selected' : ''}>Unassigned</option>`;
+
+                    staffList.forEach(staff => {
+                        const isSelected = item.assigned_staff === staff.name ? 'selected' : '';
+                        staffOptions += `<option value="${staff.name}" ${isSelected}>${staff.name}</option>`;
+                    });
+
+                    // Build the dynamic row
+                    tableBody.innerHTML += `
+                <tr id="row-${item.id}">
+                    <td class="fw-bold">${item.case_number}</td>
+                    <td>${item.instance_name}</td>
+                    <td><span class="badge ${item.env_type === 'Prod' ? 'badge-prod' : 'badge-ut'}">${item.env_type}</span></td>
+                    <td>${item.schedule_date}</td>
+                    <td>${item.time_slot}</td>
+                    <td>
+                        <select class="form-select form-select-sm border-teal" onchange="assignStaff(${item.id}, this.value)">
+                            ${staffOptions}
+                        </select>
+                    </td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">Manage</button>
+                            <ul class="dropdown-menu shadow">
+                                <li><a class="dropdown-item" href="#" onclick="editTime(${item.id})">Edit Time Slot</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="reschedule(${item.id})">Reschedule</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="cancelUpgrade(${item.id})">Cancel Upgrade</a></li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>`;
+                });
+            } catch (error) {
+                console.error("Critical Error loading Dashboard:", error);
+                tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Error connecting to database. Ensure server.js is running.</td></tr>';
+            }
+        }
+
+        // Assignment function
+        async function assignStaff(caseId, staffName) {
+            try {
+                const response = await fetch('http://localhost:3000/api/admin/assign', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: caseId, staff_name: staffName })
+                });
+
+                if (response.ok) {
+                    // Brief visual feedback
+                    const selectElement = document.querySelector(`#row-${caseId} select`);
+                    selectElement.classList.add('is-valid');
+                    setTimeout(() => selectElement.classList.remove('is-valid'), 2000);
+                }
+            } catch (err) {
+                alert("Failed to update assignment in database.");
+            }
+        }
+
+        // function assignStaff(id, staff_name) {
+        //     fetch('http://localhost:3000/api/admin/assign', {
+        //         method: 'PATCH',
+        //         headers: { 'Content-Type': 'application/json' },
+        //         body: JSON.stringify({ id, staff_name })
+        //     }).then(() => alert("Staff updated in Database!"));
+        // }
+
+        // Function to load and display staff in the Modal
+        function loadStaff() {
+            fetch('http://localhost:3000/api/staff')
+                .then(res => res.json())
+                .then(staffList => {
+                    const listGroup = document.querySelector('#staffModal .list-group');
+                    // const staffoption = document.querySelector('#assigne_staff');
+                    listGroup.innerHTML = ''; // Clear current list
+                    // staffoption.innerHTML = `<option selected>Unassigned</option>`; // Unassign by default
+
+                    staffList.forEach(person => {
+                        listGroup.innerHTML += `
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        ${person.name}
+                                        <button class="btn btn-sm btn-link text-danger" onclick="removeStaff(${person.id})">Remove</button>
+                                    </li>`;
+                        // staffoption.innerHTML+=`<option>${person.name}</option>`;
+                    });
+                });
+        }
+
+        // Function to add a staff member
+        function addStaff() {
+            const nameInput = document.querySelector('#staffModal input[placeholder="Staff Name"]');
+            const name = nameInput.value;
+
+            if (!name) return;
+
+            fetch('http://localhost:3000/api/staff/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            })
+                .then(res => res.json())
+                .then(() => {
+                    nameInput.value = ''; // Clear input
+                    loadStaff(); // Refresh list
+                });
+        }
+
+        // Function to remove a staff member
+        function removeStaff(id) {
+            if (!confirm("Are you sure?")) return;
+
+            fetch(`http://localhost:3000/api/staff/remove/${id}`, {
+                method: 'DELETE'
+            })
+                .then(() => loadStaff());
+        }
+
+        // Load staff whenever the modal is opened
+        document.getElementById('staffModal').addEventListener('shown.bs.modal', loadStaff);
+    </script>
+</body>
+
+</html>
