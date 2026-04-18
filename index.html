@@ -10,8 +10,11 @@
     
     <style>
         :root {
-            --hyland-blue: #002d56;
-            --hyland-accent: #0076ce;
+            /* Updated color palette to match image_0.png */
+            --hyland-blue: #001d6c; /* The main deep blue from image_0.png */
+            --logo-purple: #7e3af2;  /* The purple rhombus */
+            --logo-teal: #001d6c;    /* The teal rhombus */
+            --logo-yellow: #fbbf24;  /* The yellow rhombus */
             --bg-light: #f4f7f9;
         }
 
@@ -28,6 +31,11 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
 
+        .navbar-brand img {
+            height: 40px; /* Adjust height as needed */
+            margin-right: 15px;
+        }
+
         .scheduler-container {
             max-width: 850px;
             margin: 40px auto;
@@ -38,10 +46,16 @@
         }
 
         .header-banner {
-            background: linear-gradient(135deg, var(--hyland-blue) 0%, var(--hyland-accent) 100%);
+            /* Updated gradient to use colors similar to the logo */
+            background: linear-gradient(135deg, var(--hyland-blue) 0%, var(--logo-purple) 100%);
             color: white;
             padding: 40px;
             text-align: center;
+        }
+
+        .header-banner img {
+            height: 60px; /* Adjust height as needed */
+            margin-bottom: 20px;
         }
 
         .header-banner h1 { font-weight: 700; margin-bottom: 10px; }
@@ -50,7 +64,8 @@
             font-size: 0.9rem;
             font-weight: 700;
             text-transform: uppercase;
-            color: var(--hyland-accent);
+            /* Using the Teal color from the logo for accents */
+            color: var(--logo-teal);
             margin-bottom: 20px;
             border-bottom: 2px solid #eee;
             padding-bottom: 5px;
@@ -76,12 +91,21 @@
         }
 
         .time-radio:checked + .time-label {
-            border-color: var(--hyland-accent);
-            background-color: rgba(0, 118, 206, 0.05);
-            color: var(--hyland-accent);
+            border-color: var(--logo-teal);
+            background-color: rgba(20, 184, 166, 0.05); /* Teal accent background */
+            color: var(--logo-teal);
         }
 
-        .btn-submit { background-color: var(--hyland-accent); border: none; padding: 15px 30px; font-weight: 700; transition: background 0.3s; }
+        .btn-submit { 
+            /* Using the Teal color from the logo for the main button */
+            background-color: var(--logo-teal); 
+            border: none; 
+            padding: 15px 30px; 
+            font-weight: 700; 
+            transition: background 0.3s; 
+        }
+        .btn-submit:hover { background-color: #109b8b; } /* Darker teal on hover */
+
         .info-text { font-size: 0.85rem; color: #6c757d; }
 
         /* Success Message Styling */
@@ -92,11 +116,14 @@
 </head>
 <body>
 
-<nav class="navbar navbar-dark">
-    <div class="container text-center">
-        <span class="navbar-brand mb-0 h1">Hyland Global Services</span>
+<!-- <nav class="navbar navbar-dark">
+    <div class="container d-flex justify-content-left align-items-left">
+        <a class="navbar-brand d-flex align-items-center" href="#">
+            <img src="./hyland_software_logo.jpeg" alt="Hyland Logo Placeholder">
+            <span class="mb-0 h1">Hyland Global Services</span>
+        </a>
     </div>
-</nav>
+</nav> -->
 
 <div class="container mb-5">
     <div class="scheduler-container">
@@ -192,21 +219,33 @@
     });
 
     document.getElementById('upgradeForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const dateVal = document.getElementById('dateInput').value;
-        if(!dateVal) {
-            alert("Please select a date on the calendar.");
-            return;
-        }
+    e.preventDefault();
+    
+    // Capture form data
+    const formData = {
+        case_number: document.querySelector('input[placeholder="e.g., 01234567"]').value,
+        instance_name: document.querySelector('input[placeholder="e.g., OnBase_Prod_NA"]').value,
+        env_type: document.querySelector('.form-select').value,
+        csa_name: document.querySelector('input[placeholder="Full Name"]').value,
+        csa_email: document.querySelector('input[placeholder="name@hyland.com"]').value,
+        schedule_date: document.getElementById('dateInput').value,
+        time_slot: document.querySelector('input[name="timeSlot"]:checked').value
+    };
 
-        // UI Change: Hide Form and Show Success Alert
-        document.getElementById('upgradeForm').style.display = 'none';
-        document.getElementById('successAlert').style.display = 'block';
-        
-        // Scroll to top of the card
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Send to Server
+    fetch('http://localhost:3000/api/book-upgrade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.success) {
+            document.getElementById('upgradeForm').style.display = 'none';
+            document.getElementById('successAlert').style.display = 'block';
+        }
     });
+});
 </script>
 
 </body>

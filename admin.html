@@ -212,6 +212,45 @@
         </div>
     </div>
 
+    <div class="modal fade" id="slotModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--hyland-blue); color: white;">
+                    <h5 class="modal-title">Edit Time Slot</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editSlotId">
+                    <label class="form-label fw-bold">Select New Time Window</label>
+                    <select id="newSlotValue" class="form-select">
+                        <option value="09:00 AM">09:00 AM EST</option>
+                        <option value="01:00 PM">01:00 PM EST</option>
+                    </select>
+                    <button class="btn btn-teal w-100 mt-4" onclick="saveSlotChange()">Update Slot</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="rescheduleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--hyland-purple); color: white;">
+                    <h5 class="modal-title">Reschedule Upgrade</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="rescheduleId">
+                    <label class="form-label fw-bold">Select New Date</label>
+                    <input type="date" id="newDateValue" class="form-control">
+                    <p class="small text-muted mt-2">Note: This bypasses the 28-day customer restriction.</p>
+                    <button class="btn btn-primary w-100 mt-3" style="background: var(--hyland-blue);"
+                        onclick="saveReschedule()">Save New Date</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Placeholder for admin logic
@@ -394,6 +433,91 @@
                 method: 'DELETE'
             })
                 .then(() => loadStaff());
+        }
+
+
+        // Global Modal instances for Bootstrap
+        let slotModal, rescheduleModal;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            slotModal = new bootstrap.Modal(document.getElementById('slotModal'));
+            rescheduleModal = new bootstrap.Modal(document.getElementById('rescheduleModal'));
+        });
+
+        // Triggered from "Manage" dropdown
+        function editTime(id) {
+            document.getElementById('editSlotId').value = id;
+            slotModal.show();
+        }
+
+        function reschedule(id) {
+            document.getElementById('rescheduleId').value = id;
+            rescheduleModal.show();
+        }
+
+        // API Call: Save Slot
+        async function saveSlotChange() {
+            const id = document.getElementById('editSlotId').value;
+            const time_slot = document.getElementById('newSlotValue').value;
+
+            const res = await fetch('http://localhost:3000/api/admin/update-slot', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, time_slot })
+            });
+
+            if (res.ok) {
+                slotModal.hide();
+                renderAdminDashboard(); // Refresh table
+            }
+        }
+
+        // API Call: Save Reschedule
+        async function saveReschedule() {
+            const id = document.getElementById('rescheduleId').value;
+            const date = document.getElementById('newDateValue').value;
+            
+
+
+
+            if (!date) return alert("Please select a date.");
+
+            const rawDate = date;
+
+            // 1. Convert the string to a Date Object
+            // Adding 'T00:00:00' prevents timezone shifts that could change the day
+            const dateObj = new Date(rawDate + 'T00:00:00');
+
+            // 2. Format the date
+            const formattedDate = dateObj.toLocaleDateString('en-US', {
+                month: 'long',  // "May"
+                day: 'numeric', // "28"
+                year: 'numeric' // "2026"
+            });
+
+            
+            const schedule_date = formattedDate; // variable name need to be schedule_date
+
+            const res = await fetch('http://localhost:3000/api/admin/reschedule', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id,schedule_date})
+            });
+
+            if (res.ok) {
+                rescheduleModal.hide();
+                renderAdminDashboard(); // Refresh table
+            }
+        }
+
+        // Bonus: Cancel Functionality
+        async function cancelUpgrade(id) {
+            if (confirm("Are you sure you want to cancel this upgrade? This cannot be undone.")) {
+                // You can either delete the record or update a 'status' column to 'Cancelled'
+                // For now, let's assume a delete for cleanup:
+                await fetch(`http://localhost:3000/api/admin/cancel/${id}`, { method: 'DELETE' });
+                renderAdminDashboard();
+            }
         }
 
         // Load staff whenever the modal is opened

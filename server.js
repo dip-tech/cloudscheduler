@@ -64,4 +64,22 @@ app.delete('/api/staff/remove/:id', (req, res) => {
     });
 });
 
+// --- ADMIN API: Update Time Slot ---
+app.patch('/api/admin/update-slot', (req, res) => {
+    const { id, time_slot } = req.body;
+    db.run("UPDATE upgrades SET time_slot = ? WHERE id = ?", [time_slot, id], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ success: true });
+    });
+});
+
+// --- ADMIN API: Reschedule Date ---
+app.patch('/api/admin/reschedule', (req, res) => {
+    const { id, schedule_date } = req.body;
+    db.run("UPDATE upgrades SET schedule_date = ? WHERE id = ?", [schedule_date, id], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ success: true });
+    });
+});
+
 app.listen(3000, () => console.log('Server running on http://localhost:3000'));
