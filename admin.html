@@ -127,10 +127,10 @@
             <small class="opacity-50">Global Services Portal</small>
         </div>
         <nav class="nav flex-column">
-            <a class="nav-link active" href="#">View Schedules</a>
-            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#staffModal">Manage Staff</a>
+            <a id="nav-case" class="nav-link active" href="#" onclick="showCaseDashboard()">View Schedules</a>
+            <a id="nav-staff" class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="" onclick="showStaffDashboard()">Manage Staff</a>
             <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#holidayModal">Holiday Calendar</a>
-            <a class="nav-link" href="#">Reports</a>
+            
         </nav>
         <div class="mt-auto">
             <hr class="opacity-10">
@@ -138,10 +138,26 @@
         </div>
     </div>
 
-    <div class="main-content">
+    <div class="main-content container" id="case-dashboard">
         <div class="section-header">
+            <!-- <h2 class="fw-bold">Upcoming Upgrade Schedules</h2>
+            <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#holidayModal">+ Add Holiday</button> -->
+
             <h2 class="fw-bold">Upcoming Upgrade Schedules</h2>
-            <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#holidayModal">+ Add Holiday</button>
+            <div class="input-group w-50 ms-auto me-3">
+                <span class="input-group-text bg-white border-end-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-search" viewBox="0 0 16 16">
+                        <path
+                            d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                    </svg>
+                </span>
+                <input type="text" id="adminSearchInput" class="form-control border-start-0"
+                    placeholder="Search by Case # or Instance Name..." onkeyup="filterAdminTable()">
+            </div>
+            <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#holidayModal">+ Add
+                Holiday</button>
+
         </div>
 
         <div class="admin-card">
@@ -163,6 +179,32 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+
+    </div>
+
+    <!-- FOR STAFF DASHBOARD-->
+    <div class="main-content container" id="staff-dashboard" style="display:none;">
+        <!-- Content here -->
+         <div class="section-header">
+            <!-- <h2 class="fw-bold">Upcoming Upgrade Schedules</h2>
+            <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#holidayModal">+ Add Holiday</button> -->
+
+            <h2 class="fw-bold">All Your Staff Here</h2>
+            <div class="input-group w-50 ms-auto me-3">
+                <span class="input-group-text bg-white border-end-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-search" viewBox="0 0 16 16">
+                        <path
+                            d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                    </svg>
+                </span>
+                <input type="text" id="adminSearchInput" class="form-control border-start-0"
+                    placeholder="Search by Case # or Instance Name..." onkeyup="filterAdminTable()">
+            </div>
+            <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#staffModal">+ Add
+                Staff</button>
+
         </div>
     </div>
 
@@ -476,7 +518,7 @@
         async function saveReschedule() {
             const id = document.getElementById('rescheduleId').value;
             const date = document.getElementById('newDateValue').value;
-            
+
 
 
 
@@ -495,13 +537,13 @@
                 year: 'numeric' // "2026"
             });
 
-            
+
             const schedule_date = formattedDate; // variable name need to be schedule_date
 
             const res = await fetch('http://localhost:3000/api/admin/reschedule', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id,schedule_date})
+                body: JSON.stringify({ id, schedule_date })
             });
 
             if (res.ok) {
@@ -518,6 +560,53 @@
                 await fetch(`http://localhost:3000/api/admin/cancel/${id}`, { method: 'DELETE' });
                 renderAdminDashboard();
             }
+        }
+
+
+        /**
+ * Filters the admin table based on Case Number (Column 0) 
+ * and Instance Name (Column 1).
+ */
+        function filterAdminTable() {
+            const input = document.getElementById("adminSearchInput");
+            const filter = input.value.toUpperCase();
+            const tableBody = document.getElementById("scheduleBody");
+            const rows = tableBody.getElementsByTagName("tr");
+
+            for (let i = 0; i < rows.length; i++) {
+                // Skip the "No upgrades found" or "Loading" rows
+                if (rows[i].cells.length < 2) continue;
+
+                const caseIdCell = rows[i].cells[0];
+                const instanceCell = rows[i].cells[1];
+
+                if (caseIdCell && instanceCell) {
+                    const caseText = caseIdCell.textContent || caseIdCell.innerText;
+                    const instanceText = instanceCell.textContent || instanceCell.innerText;
+
+                    // Check if filter exists in either column
+                    if (caseText.toUpperCase().indexOf(filter) > -1 ||
+                        instanceText.toUpperCase().indexOf(filter) > -1) {
+                        rows[i].style.display = "";
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+        function showStaffDashboard() {
+            document.getElementById("case-dashboard").style = "display:none";
+            document.getElementById("staff-dashboard").style = "display:block";
+            document.getElementById("nav-staff").className = "nav-link active";
+            document.getElementById("nav-case").className = "nav-link";
+        }
+
+        function showCaseDashboard() {
+            document.getElementById("case-dashboard").style = "display:block";
+            document.getElementById("staff-dashboard").style = "display:none";
+            document.getElementById("nav-staff").className = "nav-link";
+            document.getElementById("nav-case").className = "nav-link active";
         }
 
         // Load staff whenever the modal is opened
