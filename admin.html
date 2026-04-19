@@ -68,6 +68,14 @@
             margin-bottom: 30px;
         }
 
+        .staff-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
         .section-header {
             display: flex;
             justify-content: space-between;
@@ -128,9 +136,10 @@
         </div>
         <nav class="nav flex-column">
             <a id="nav-case" class="nav-link active" href="#" onclick="showCaseDashboard()">View Schedules</a>
-            <a id="nav-staff" class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="" onclick="showStaffDashboard()">Manage Staff</a>
+            <a id="nav-staff" class="nav-link" href="#" data-bs-toggle="modal" data-bs-target=""
+                onclick="showStaffDashboard()">Manage Staff</a>
             <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#holidayModal">Holiday Calendar</a>
-            
+
         </nav>
         <div class="mt-auto">
             <hr class="opacity-10">
@@ -155,8 +164,7 @@
                 <input type="text" id="adminSearchInput" class="form-control border-start-0"
                     placeholder="Search by Case # or Instance Name..." onkeyup="filterAdminTable()">
             </div>
-            <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#holidayModal">+ Add
-                Holiday</button>
+            <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="">+ Schedule Case</button>
 
         </div>
 
@@ -186,7 +194,7 @@
     <!-- FOR STAFF DASHBOARD-->
     <div class="main-content container" id="staff-dashboard" style="display:none;">
         <!-- Content here -->
-         <div class="section-header">
+        <div class="section-header">
             <!-- <h2 class="fw-bold">Upcoming Upgrade Schedules</h2>
             <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#holidayModal">+ Add Holiday</button> -->
 
@@ -206,7 +214,26 @@
                 Staff</button>
 
         </div>
+
+        <div class="staff-card">
+            <div class="table">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID#</th>
+                            <th>NAME</th>
+                           
+                        </tr>
+                    </thead>
+                    <tbody id="staff-list">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
+
+
 
     <div class="modal fade" id="staffModal" tabindex="-1">
         <div class="modal-dialog">
@@ -332,6 +359,7 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             renderAdminDashboard();
+            loadStaff();
         });
 
         async function renderAdminDashboard() {
@@ -432,18 +460,27 @@
             fetch('http://localhost:3000/api/staff')
                 .then(res => res.json())
                 .then(staffList => {
-                    const listGroup = document.querySelector('#staffModal .list-group');
+                    // const listGroup = document.querySelector('#staffModal .list-group');
+                    const stafflist = document.querySelector('#staff-list');
                     // const staffoption = document.querySelector('#assigne_staff');
-                    listGroup.innerHTML = ''; // Clear current list
+                    // listGroup.innerHTML = ''; // Clear current list
+                    stafflist.innerHTML="";
                     // staffoption.innerHTML = `<option selected>Unassigned</option>`; // Unassign by default
 
                     staffList.forEach(person => {
-                        listGroup.innerHTML += `
+                        // listGroup.innerHTML += `
+                        //             <li class="list-group-item d-flex justify-content-between align-items-center">
+                        //                 ${person.name}
+                        //                 <button class="btn btn-sm btn-link text-danger" onclick="removeStaff(${person.id})">Remove</button>
+                        //             </li>`;
+                                    
+                        // staffoption.innerHTML+=`<option>${person.name}</option>`;
+
+                        stafflist.innerHTML += `
                                     <li class="list-group-item d-flex justify-content-between align-items-center">
                                         ${person.name}
                                         <button class="btn btn-sm btn-link text-danger" onclick="removeStaff(${person.id})">Remove</button>
                                     </li>`;
-                        // staffoption.innerHTML+=`<option>${person.name}</option>`;
                     });
                 });
         }
